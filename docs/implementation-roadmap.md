@@ -16,8 +16,8 @@ Principles:
 Needs from the owner:
 
 1. Approve or amend the architecture decisions D1 to D13 in `architecture.md`.
-2. Upload `PRODUCT - Competitor Links.xlsx`.
-3. Decide the Sharaf DG route (permission, data provider, or manual).
+2. Review the Excel analysis (`excel-import-analysis.md`) and confirm the flagged links. The file itself has been received.
+3. Confirm the Sharaf DG route. Permission is not available, so the default is staff-assisted capture, with an aggregator trial in Phase 4.
 4. Answer the blocking questions in `requirements.md` section 7 (1 to 5).
 5. Confirm hosting and give a read-only WooCommerce API key when Phase 3 starts.
 
@@ -47,9 +47,9 @@ Risk: variation data and attribute parsing vary by product. Mitigate by treating
 
 ## Phase 4: Competitor management (about 1.5 to 2 weeks)
 
-Start with the **feasibility spike from the real VPS**: for each competitor, request a handful of real product pages with the proposed fetcher, honouring robots.txt and rate limits, and record the outcome. Update `competitor-integration.md` with the results. Any competitor that fails is moved to the manual route, and no evasion is attempted.
+Start with the **feasibility spike from the real VPS**: for each competitor, request a handful of real product pages with the proposed fetcher, honouring robots.txt and rate limits, and record the outcome. Update `competitor-integration.md` with the results. Any competitor that fails is moved to the manual route, and no evasion is attempted. The spike also trials a paid Google Shopping data API on the 18 Sharaf DG products to see whether it gives usable coverage.
 
-Build: competitor CRUD, adapter contract, shared fetcher with robots, rate limit and block detection, validator, `shopify_json`, `json_ld`, `manual` drivers, Excel link import with preview and corrections, link management screen with "test this link", match validation and confidence levels, review queue for uncertain matches, fixtures and tests per adapter.
+Build: Sharaf DG quick-update screen with reminders (manual source), competitor CRUD, adapter contract, shared fetcher with robots, rate limit and block detection, validator, `shopify_json`, `json_ld`, `manual` drivers, Excel link import with preview and corrections, link management screen with "test this link", match validation and confidence levels, review queue for uncertain matches, fixtures and tests per adapter.
 
 Exit test: every adapter passes its fixture tests, including failure fixtures. The real Excel imports with a full report of linked, missing, duplicate and mismatched rows. Each working competitor returns a correct price on a real product page, compared by eye against the live page.
 
@@ -103,8 +103,8 @@ Run the first release on the 21 sample products and four competitors, in monitor
 
 | Risk | Effect | Response |
 |---|---|---|
-| Excel file late | Phase 4 import and matching cannot be validated | Build with the brief's table as test data meanwhile |
-| Sharaf DG stays blocked | One of four competitors is manual | Accept and run manual, or pursue a data provider |
+| Flagged Excel links not confirmed | Wrong matches slip into recommendations | Only verified links count, and the review queue blocks the rest |
+| Sharaf DG stays blocked | One of four competitors is manual | Staff-assisted capture, optional aggregator source |
 | A second competitor blocks the VPS | More manual work | Spike result drives the plan early |
 | Business rules unanswered | Phase 6 slips | Collect answers during Phases 2 to 5 |
 | Live store write permission delayed | Phase 7 slips | Staging copy testing proceeds first |

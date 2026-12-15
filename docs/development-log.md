@@ -2,6 +2,12 @@
 
 Newest entries first. Updated at the end of every working session.
 
+## 2026-12-15 (later): Excel file received, Sharaf DG route
+
+- Read `PRODUCT - Competitor Links.xlsx`: 21 products, 61 of 84 competitor links, 23 `Not found`, no duplicate links. Wrote `docs/excel-import-analysis.md` with missing links and URL-level mismatch flags (rows 6, 7, 10, 12, 13 and others). Nothing was checked against live pages.
+- Owner said Sharaf DG will not give permission. Replaced the permission option with staff-assisted capture (recommended), an aggregator trial and a vendor feed. No bypass of the Cloudflare challenge. Aggregator and vendor coverage of Sharaf DG is not verified.
+- Updated requirements, architecture D11, database source values, roadmap and README.
+
 ## 2026-12-15: Phase 1 discovery and architecture
 
 Done:

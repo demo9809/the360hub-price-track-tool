@@ -11,7 +11,7 @@ Read this section first, because it limits how far the findings can be trusted.
 - The checks below were therefore made through the browser on the owner's own computer, as a normal visitor: one robots.txt read, one home page and one product page per site.
 - The browser was a normal desktop browser on a normal home or office connection. The production system will run on a VPS with a datacenter IP address and no browser session. Retailers often treat these two very differently. Every "works" below means "works for a desktop browser". It does not yet mean "works from the VPS".
 - Only one product page per site was inspected. That is enough to identify the technology, not enough to promise that every product page behaves the same way.
-- The Excel file `PRODUCT - Competitor Links.xlsx` was not available, so no real competitor product links were tested. Product pages were picked from each site's own home page.
+- The Excel file was uploaded after these checks were made, so the real competitor product links in it were not tested. Product pages were picked from each site's own home page. The file itself is analysed in `excel-import-analysis.md`.
 - Terms of service were not read or assessed. See section 8.
 - No attempt was made to get around any block. Where a block appeared, the test stopped.
 
@@ -24,7 +24,7 @@ A short feasibility spike from the real VPS is therefore the first task of Phase
 | Ecity | Shopify | `/products/<handle>.js` JSON, with JSON-LD as backup | Worked. Clean price, compare-at price, availability, SKU and barcode. | Easiest and most reliable. |
 | Virgin Megastore | Custom storefront with server-rendered pages | JSON-LD `Product` block | Worked. Price, currency, availability, SKU, brand. | Good. Regular versus sale price needs an HTML fallback. |
 | Jumbo | Custom storefront behind openresty | JSON-LD `Product` block | Worked. Price, currency, availability, SKU, brand. | Good. Needs a custom User-Agent (see below). |
-| Sharaf DG | WordPress behind Cloudflare | None permitted | Scripted request to a product page got a Cloudflare "Just a moment" managed challenge with HTTP 403. | Blocked for automation. Needs a non-scraping path. |
+| Sharaf DG | WordPress behind Cloudflare | None permitted. Staff-assisted capture, optional aggregator feed | Scripted request to a product page got a Cloudflare "Just a moment" managed challenge with HTTP 403. | Blocked for automation. Permission was declined by the owner, so use the staff-assisted route (section 3.4). |
 
 The360Hub itself is WooCommerce (WordPress, Woodmart theme). Its pages carry a JSON-LD `Product` with a VAT-inclusive price, and the `wc/v3` REST API is present. The store's own prices will come from the WooCommerce API, not from scraping.
 
@@ -68,15 +68,34 @@ Plan: `JsonLdAdapter` with a Jumbo profile and a custom User-Agent.
 - A scripted request to a product page, made from inside that same browser session, returned HTTP 403 with a Cloudflare "Just a moment... Enable JavaScript and cookies" managed challenge page.
 - That response means the site actively filters non-interactive clients. Passing it would require solving or evading the challenge, for example with a stealth headless browser, challenge-solving services or rotating residential proxies. Those are exactly the practices this project will not use.
 
-Plan: do not scrape Sharaf DG. Offer these alternatives, in order of preference:
+Plan: do not scrape Sharaf DG, and do not use any technique that defeats the challenge. The owner has said Sharaf DG will not give permission, so the options below are the ones that do not need it. They are ordered by how simple and safe they are, and they can be combined.
 
-1. Ask Sharaf DG for permission, a feed or an allow-list entry for a monitoring client. The owner may have a commercial contact. This is the only route that yields automated data on Sharaf DG's own terms.
-2. Use a licensed price-intelligence data provider that already covers UAE retailers, if the cost makes sense.
-3. Manual entry: the app supports a `manual` price source with a timestamp and the name of the staff member. Prices are entered or imported by CSV on a schedule. They stay clearly marked as manual and show their age.
+**Why Sharaf DG matters here.** In the supplied Excel file, Sharaf DG has the most links (18 of 21 products). It is the only competitor link for two products (iPad Air M4 and Apple Watch Series 12), and 14 of 21 products have at least two other competitors without it. So it is useful but not fatal if it is slower or less fresh than the others.
 
-The data model treats `manual` as a first-class source, so Sharaf DG still takes part in comparisons and recommendations, with the freshness rules applied like any other source.
+**Option 1 (recommended to start): staff-assisted capture.** There are 18 Sharaf DG links. A person opening 18 pages and typing prices takes minutes, not hours.
 
-This is the one competitor where the owner must decide. It is listed as an open question.
+- A "Quick update" screen lists every Sharaf DG link as a row: product, link that opens the page in a new tab, last price and its age, and fields for price, sale price and availability.
+- Entries are saved as source `manual`, with the staff name and time, into the same append-only history as automated prices. Staff can also paste a CSV.
+- Freshness rules apply as usual. A price entered three days ago is "aging" or "stale" exactly like an automated one, and the pricing engine decides whether to use it.
+- The app can remind the team at a set time ("Sharaf DG prices are 26 hours old").
+- Optional later: a small browser extension or bookmarklet that the staff member clicks while looking at a Sharaf DG page they opened themselves. It reads the price already shown on screen and pre-fills the quick-update form. It works one page at a time, only on a click by a person, from that person's own browser. It must never open pages by itself, loop through links, or run on a schedule, because that would turn a person-driven helper into automated access. Whether even this is acceptable under Sharaf DG's terms is for the owner to decide.
+
+**Option 2: an aggregator source, trialled before committing.** Google Shopping and UAE price-comparison sites show retailer prices that the retailer publishes in product feeds. Paid data services return those results through an API, for example DataForSEO or SerpApi for Google Shopping. If Sharaf DG's products appear in the UAE results, a `google_shopping` driver could supply a price and a seller name for each product, flagged `aggregator` and treated as lower trust. Caveats, none of which are verified yet:
+
+- Whether Sharaf DG's products for these 21 items actually appear in the UAE results is unknown.
+- Aggregator prices can lag the retailer's own page and may match the wrong variant.
+- It adds a recurring cost per query.
+- The provider does the collecting, so its terms and methods are the owner's to accept.
+
+A small paid trial on the 18 Sharaf DG products would show whether this is worth keeping. This is a Phase 4 spike.
+
+**Option 3: a managed data vendor.** Services such as Actowiz advertise Sharaf DG datasets and price feeds. The app can import their output through a generic `external_feed` driver (CSV or API). This moves the collecting work to a vendor. It does not remove the terms-of-service question, and the vendor's methods are not visible to us. Cost and quality need a quote and a sample. I can't vouch for any vendor from this research.
+
+**Option 4: leave Sharaf DG out.** Run on Virgin, Ecity and Jumbo. Simple, but weaker for the two products with only a Sharaf DG link.
+
+**Not an option: bypassing the challenge.** Stealth headless browsers, residential or rotating proxies, challenge-solving services and spoofed browser fingerprints are all out of scope. If the owner wants them, that is a separate decision with its own legal and operational risk, and not something this plan builds.
+
+Data model support: price history `source` can be `auto`, `manual`, `aggregator` or `feed`. Sources are shown with their label in the comparison table, and a setting controls which sources count as "verified" market data (default: `auto` and `manual`).
 
 ## 4. Extraction architecture
 
@@ -109,7 +128,9 @@ Competitor settings choose a driver. Drivers shipped at launch:
 | `shopify_json` | Ecity | `/products/<handle>.js` |
 | `json_ld` | Virgin, Jumbo, generic fallback | `application/ld+json` Product or ProductGroup |
 | `html_selectors` | Fallback for a site without usable JSON-LD | CSS selectors stored in competitor config |
-| `manual` | Sharaf DG, or any blocked site | Staff entry or CSV |
+| `manual` | Sharaf DG, or any blocked site | Staff quick-update screen or CSV |
+| `google_shopping` (optional, trial first) | Sharaf DG, if coverage is good | Paid Google Shopping data API, labelled `aggregator` |
+| `external_feed` (optional) | Any vendor-supplied data | CSV or API from a data vendor |
 
 Adding a new competitor then normally means a database row plus a driver choice. Code is needed only for a genuinely new site structure.
 
@@ -159,17 +180,9 @@ Confidence levels follow the prompt: `Verified` (a human confirmed), `High confi
 
 Wording differs across the sites and must be mapped explicitly. The Phase 1 review found these variants: "eSIM Version" on The360Hub, "UAE Version" on Ecity, "Middle East Version" on Sharaf DG and The360Hub's Samsung listings. These are not interchangeable by default. The version mapping is a business decision (see requirements, open questions).
 
-## 6. Product pairs that look risky in the reference table
+## 6. Product pairs that look risky
 
-These notes come only from the reference table in the original brief, not from the Excel file or from competitor pages. They are warnings to check during import, not conclusions.
-
-- Row 6 is named "Samsung Galaxy S26+ 256GB Black" but its The360Hub URL slug reads `samsung-galaxy-s26-5g-256gb-12gb-ram-black-...-2`, which does not mention "plus". The name and the URL may not describe the same model.
-- Rows 1 to 4 are iPhones whose The360Hub URLs say "esim-version". A competitor listing for the same phone may be a different SIM configuration or regional version.
-- Row 1 is "iPhone 18 Pro Max 256GB Burgundy". A Sharaf DG home page tile for the same name said "Middle East Version", which is not the same wording as "eSIM Version".
-- Row 18 (Apple Watch Ultra 4) has a name without a band, but the URL includes a specific band. Band and size variants often have separate prices and listings.
-- Row 20 (Oura Ring 5) has a size in the name. Ring sizes are separate variants on many sites.
-- Rows 12 and 13 are laptops with long manufacturer part numbers in the URL. Matching on the part number is the safest route.
-- Rows 10, 16 and 17 are PlayStation consoles in several editions (Pro, Slim Disc, Slim Digital). Edition and bundle contents are easy to confuse.
+The real Excel file has now been read. Its flagged rows (for example row 7 where the Jumbo link says A66 for an A56 product, and row 12 where the Virgin link is a different ASUS model code) are listed in `excel-import-analysis.md` section 4. Those were found from the URLs only and still need a page-level check in the import review.
 
 ## 7. Price semantics to settle
 
@@ -187,6 +200,6 @@ These notes come only from the reference table in the original brief, not from t
 
 1. Build the shared fetcher, validator and adapter contract.
 2. Implement `shopify_json` for Ecity and `json_ld` for Virgin and Jumbo. These need no browser automation.
-3. Support `manual` for Sharaf DG from day one, and pursue permission or a data provider in parallel.
+3. Support `manual` for Sharaf DG from day one, with the quick-update screen, and trial an aggregator source in the Phase 4 spike.
 4. Do not build a headless-browser path in the first release. Add one only if a specific, permitted need appears.
 5. Run the VPS feasibility spike before committing to the schedule for each competitor.

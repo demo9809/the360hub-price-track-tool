@@ -17,6 +17,7 @@ The plan is waiting for owner approval. Implementation starts only after that.
 | [docs/requirements.md](docs/requirements.md) | Business understanding, discovery findings, numbered requirements, and the questions that need the owner |
 | [docs/architecture.md](docs/architecture.md) | Recommended architecture, decisions, modules, pipelines, security, risks |
 | [docs/database.md](docs/database.md) | Database design |
+| [docs/excel-import-analysis.md](docs/excel-import-analysis.md) | What the supplied Excel file contains, missing links, and likely mismatches |
 | [docs/competitor-integration.md](docs/competitor-integration.md) | How each competitor site can (or cannot) be monitored, extraction design, product matching |
 | [docs/pricing-engine.md](docs/pricing-engine.md) | Pricing formulas, strategies, guardrails, statuses, publishing safety checks |
 | [docs/implementation-roadmap.md](docs/implementation-roadmap.md) | Phased plan with exit tests |
@@ -25,7 +26,7 @@ The plan is waiting for owner approval. Implementation starts only after that.
 ## Summary of the plan
 
 - **Shape:** one Laravel application (modular monolith), React and TypeScript through Inertia, MySQL 8, Redis for queues. No microservices.
-- **Competitors:** one adapter per site. Ecity (Shopify) and Virgin Megastore and Jumbo (structured data on product pages) look feasible. Sharaf DG sits behind a Cloudflare bot challenge, so it will not be scraped. It is supported through manual entry unless permission or a data provider is arranged.
+- **Competitors:** one adapter per site. Ecity (Shopify) and Virgin Megastore and Jumbo (structured data on product pages) look feasible. Sharaf DG sits behind a Cloudflare bot challenge, so it will not be scraped. Permission is not available, so it is fed by staff-assisted capture, with an optional paid aggregator source to trial.
 - **No evasion:** the monitor identifies itself, follows robots.txt, rate-limits itself and stops when blocked.
 - **Safe pricing:** minimum profitable price first, then market data. Verified matches only. Every recommendation is explained.
 - **Safe publishing:** manual approval by default. Automation is off until explicitly enabled. An emergency switch stops everything.
@@ -33,8 +34,8 @@ The plan is waiting for owner approval. Implementation starts only after that.
 ## Findings that matter now
 
 1. The repository was empty. Nothing existed to preserve.
-2. `PRODUCT - Competitor Links.xlsx` was **not** provided, so competitor link counts, missing links and mismatches could not be measured. Please upload it.
-3. The brief's table lists 21 products. Competitor links for them are unknown.
+2. The Excel file has 21 products and 61 competitor links out of 84 possible (Sharaf DG 18, Virgin 15, Ecity 14, Jumbo 14). Some links look mismatched, for example an A66 link on an A56 product. See [docs/excel-import-analysis.md](docs/excel-import-analysis.md).
+3. Sharaf DG blocks automated access and permission is not available. The plan uses staff-assisted price capture for it, with an optional paid aggregator source to trial later.
 4. Site checks were made through a desktop browser, not from the planned server. A spike from the real VPS is the first task of Phase 4.
 5. Several questions need the business owner (VAT, fees, margins, supplier cost source, freshness limits). They are listed in `docs/requirements.md` section 7.
 

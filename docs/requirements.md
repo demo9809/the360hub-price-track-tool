@@ -29,13 +29,13 @@ Constraints that shape the design:
 | Check | Result |
 |---|---|
 | Repository | Empty. No code, no history, no files. The work starts from scratch on branch `claude/project-thread-a1a8gl`. |
-| Excel file `PRODUCT - Competitor Links.xlsx` | Not provided. Not in the repository, not in the upload. Product and link counts cannot be given. See below. |
-| Products | The brief's reference table lists 21 products across iPhone, Android Phone, iPad, Console, Laptop and Wearable categories, with The360Hub URLs. |
-| Competitor URLs | Unknown. The brief says some rows have one link and some have none, but gives no links. No competitor URL was invented. |
+| Excel file `PRODUCT - Competitor Links.xlsx` | Provided after the first draft. 21 products, 61 competitor links out of 84 possible, 23 `Not found`, no duplicate links. Full analysis in `excel-import-analysis.md`. |
+| Products | 21 across iPhone, Android Phone, iPad, Console, Laptop and Wearable. |
+| Competitor URLs | Sharaf DG 18, Virgin 15, Ecity 14, Jumbo 14. Two products have no links and three have one. Some links look mismatched (for example an A66 link for an A56). |
 | The360Hub store | WooCommerce on WordPress with the Woodmart theme. REST namespaces `wc/v3`, `wc/store/v1` and others are exposed. Product pages carry JSON-LD with a VAT-inclusive AED price and a structured SKU such as `APL-IP17PM-256GB-DBL`. The REST index also lists a `wc-profit` namespace and custom `t360` namespaces. What these hold is not known. |
-| Competitor feasibility | See `competitor-integration.md`. Three of four look feasible; Sharaf DG sits behind a bot challenge and will not be scraped. |
+| Competitor feasibility | See `competitor-integration.md`. Three of four look feasible; Sharaf DG sits behind a bot challenge and will not be scraped. The owner has said Sharaf DG will not give permission, so the staff-assisted route applies. |
 
-When the Excel file arrives, the first import task is to count products and links, list missing links, list duplicates and flag likely mismatches, using the import preview defined below.
+The first import task is to run the Excel file through the import preview and have the owner confirm or correct each flagged link.
 
 ## 3. Scope
 
@@ -79,7 +79,8 @@ IDs are stable so tests and the roadmap can refer to them. Priority: M = must fo
 | CP-4 | "Test this link" shows the extracted name, model, price, availability, status and error. | M |
 | CP-5 | Match confidence per link: Verified, High confidence, Needs review, Mismatched. Unverified matches are excluded from recommendations. | M |
 | CP-6 | Hard conflicts (storage, colour, region and so on) force `Mismatched`. | M |
-| CP-7 | A competitor that cannot be monitored automatically can be fed by manual entry, stored with source `manual`, who entered it and when. | M |
+| CP-7 | A competitor that cannot be monitored automatically can be fed by a quick-update screen or CSV, stored with source `manual`, who entered it and when. A reminder shows when manual data is aging. | M |
+| CP-8 | Optional aggregator and external-feed sources, labelled in the UI and excluded from "verified" data unless a setting allows them. | C |
 
 ### 4.4 Price tracking (PT)
 
@@ -193,8 +194,8 @@ These are written down so they can be corrected. Each one is also a question bel
 
 Blocking, needed before or during Phase 2:
 
-1. **The Excel file.** Please upload `PRODUCT - Competitor Links.xlsx`. Without it, the import and the product-matching review cannot be validated against real data.
-2. **Sharaf DG.** It blocks automated access. Is the owner happy to (a) approach Sharaf DG for permission, (b) use a paid data provider, or (c) enter its prices manually on a schedule? Until decided, it will be treated as manual.
+1. **The Excel file.** Received. Questions arising from it: for the flagged rows in `excel-import-analysis.md` (6, 7, 10, 12, 13 and others), which listing is the correct match? Should products 19 and 20 (WHOOP, Oura) simply have no competitors?
+2. **Sharaf DG.** Permission is not available. Is the owner happy to start with staff-assisted capture of the 18 Sharaf DG prices (a few minutes per refresh), and to trial a paid aggregator source later? How often must Sharaf DG be refreshed (daily is suggested)?
 3. **Where does supplier cost come from today?** A spreadsheet, WhatsApp messages, a supplier portal, the `wc-profit` plugin visible on the store, or memory? This sets the cost import format. How often does it change, and who updates it?
 4. **WooCommerce access.** Can a read-only API key be created first for import, and a separate read and write key later only when publishing is enabled?
 5. **Which Woo price field is "the price".** When a recommendation is published, should it set `regular_price`, `sale_price`, or both? Does The360Hub itself run sales?

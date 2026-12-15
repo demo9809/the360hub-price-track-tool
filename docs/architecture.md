@@ -24,7 +24,7 @@ Each decision names the simplest option that works, and what was rejected.
 | D8 | Competitor adapters selected by driver and database configuration | New competitor needs a row, not a release | Per-competitor code scattered in the app |
 | D9 | Append-only price history | Required for trust and analysis | Updating a "current price" in place |
 | D10 | No headless browser or bot-evasion tooling | Respect for access controls, and low maintenance | Playwright or Puppeteer farms, proxy rotation |
-| D11 | Manual price source is a first-class citizen | Lets a blocked competitor still take part | Dropping blocked competitors |
+| D11 | Non-scraped price sources are first-class: manual (staff-assisted), aggregator and external feed | Lets a blocked competitor like Sharaf DG still take part, with its source and age visible | Dropping blocked competitors, bypassing the block |
 | D12 | Manual approval is the default and automation is opt-in | Protects margin and the store | Auto-publish |
 | D13 | Spatie Laravel Permission for roles and permissions | Mature, configurable roles with little code | Hand-rolled RBAC |
 
@@ -172,7 +172,7 @@ Explicitly not included: a headless browser, proxy services, challenge solvers, 
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| A competitor blocks automated access (Sharaf DG already does) | Missing market data | Block detection with no evasion, manual source, permission or data provider route |
+| A competitor blocks automated access (Sharaf DG already does) | Missing market data | Block detection with no evasion, staff-assisted capture, optional aggregator source |
 | VPS IP treated differently from a desktop browser | Competitors that worked in the spike fail in production | Run the Phase 4 spike from the VPS first, treat results as the truth |
 | A site changes its layout | Adapter breaks silently | Validation, canary checks, per-competitor health status, fixtures to repair against |
 | Wrong product matched | Bad recommendation, lost margin | Verified-only default, hard conflict rules, human review queue |
