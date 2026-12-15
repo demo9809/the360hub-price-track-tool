@@ -26,5 +26,8 @@ find "$STAGE/$NAME/vendor" -name .git -prune -exec rm -rf {} + 2>/dev/null || tr
 find "$STAGE/$NAME/vendor" -mindepth 3 -maxdepth 3 -type d \( -name tests -o -name Tests -o -name docs \) -prune -exec rm -rf {} + 2>/dev/null || true
 
 ( cd "$STAGE" && tar -czf "$OLDPWD/$OUT/$NAME.tar.gz" "$NAME" && zip -qr "$OLDPWD/$OUT/$NAME.zip" "$NAME" )
+# a flat zip for shared hosting (Hostinger): files sit at the top of the zip, no Docker files
+( cd "$STAGE/$NAME" && zip -qr "$OLDPWD/$OUT/the360hub-hostinger-$VERSION.zip" . \
+    -x 'docker/*' 'scripts/*' 'Dockerfile' '.dockerignore' 'docker-compose*' 'install.sh' 'update.sh' 'backup.sh' 'restore.sh' '.github/*' '.env.example' )
 echo "Created:"
-ls -lh "$OUT/$NAME.zip" "$OUT/$NAME.tar.gz"
+ls -lh "$OUT/$NAME.zip" "$OUT/$NAME.tar.gz" "$OUT/the360hub-hostinger-$VERSION.zip"

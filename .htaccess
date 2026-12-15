@@ -1,0 +1,23 @@
+# Safe for servers where the whole folder is the website root (shared hosting such as Hostinger).
+# Only the "public" folder is ever served. Code, settings, logs and scripts stay private.
+# Not used by the Docker package, where the web server already points at "public".
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Never serve private folders or files, even if someone guesses the address
+    RewriteRule ^(app|bootstrap|config|database|docker|docs|resources|routes|scripts|storage|tests|vendor|backups|releases|\.git|\.github)(/|$) - [F,L,NC]
+    RewriteRule ^(\.env.*|artisan|composer\..*|Dockerfile|docker-compose.*|.*\.(sh|md|yml|yaml|lock|log|sql|gz|zip|bak|ini|dist))$ - [F,L,NC]
+    RewriteRule (^|/)\.(?!well-known) - [F,L]
+
+    # Everything else is answered from the public folder
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<IfModule !mod_rewrite.c>
+    # Without rewrite support nothing can be served safely
+    Require all denied
+</IfModule>
+
+Options -Indexes

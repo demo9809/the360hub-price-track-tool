@@ -2,6 +2,8 @@
 
 This guide is written for someone who is comfortable pasting commands into a server terminal, but is not a programmer. The simplest route is **Option A (Docker)**. It takes about 10 minutes.
 
+> **Using Hostinger shared hosting (no terminal)?** Follow [INSTALL-HOSTINGER.md](INSTALL-HOSTINGER.md) instead.
+
 ## What you need
 
 - A Linux server you control. Ubuntu 22.04 or 24.04 is recommended. 2 GB of memory and 10 GB of free disk is enough.

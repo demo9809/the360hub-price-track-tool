@@ -24,13 +24,16 @@ unzip the360hub-price-intelligence-*.zip && cd the360hub-price-intelligence-*
 sudo ./install.sh
 ```
 
-It prints the web address, your login and a one-time password. Then follow "After installing" in the install guide: connect WooCommerce, pick products, add competitor links and costs.
+On Hostinger shared hosting (no terminal), follow [docs/INSTALL-HOSTINGER.md](docs/INSTALL-HOSTINGER.md) instead.
+
+The installer prints the web address, your login and a one-time password. Then follow "After installing" in the install guide: connect WooCommerce, pick products, add competitor links and costs.
 
 ## Documents
 
 | Document | For |
 |---|---|
-| [docs/INSTALL.md](docs/INSTALL.md) | Installing, updating, backing up, troubleshooting |
+| [docs/INSTALL.md](docs/INSTALL.md) | Installing on your own server, updating, backing up, troubleshooting |
+| [docs/INSTALL-HOSTINGER.md](docs/INSTALL-HOSTINGER.md) | Installing on Hostinger shared hosting through the browser |
 | [docs/USER-GUIDE.md](docs/USER-GUIDE.md) | Using the tool day to day, statuses, safety checks |
 | [docs/decisions.md](docs/decisions.md) | What changed from the Phase 1 plan and what is not yet verified |
 | [docs/requirements.md](docs/requirements.md), [architecture.md](docs/architecture.md), [database.md](docs/database.md), [competitor-integration.md](docs/competitor-integration.md), [pricing-engine.md](docs/pricing-engine.md), [implementation-roadmap.md](docs/implementation-roadmap.md) | The Phase 1 design record. Where it disagrees with `decisions.md`, `decisions.md` is correct |

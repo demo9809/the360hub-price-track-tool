@@ -21,7 +21,7 @@ COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 WORKDIR /var/www/html
 COPY --from=vendor /app /var/www/html
-RUN rm -rf tests docker scripts .git .github \
+RUN rm -rf tests docker scripts .git .github public/setup.php \
  && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views storage/logs storage/app/private bootstrap/cache \
  && chown -R www-data:www-data storage bootstrap/cache \
  && php artisan package:discover --ansi
