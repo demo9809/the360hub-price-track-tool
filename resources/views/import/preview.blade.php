@@ -6,7 +6,7 @@
 <form method="post" action="{{ route('import.commit',$batch) }}">@csrf
 <div class="card row"><b>{{ count($batch->rows) }} rows in {{ $batch->original_filename }}.</b><span class="mute small">Edit any address below before importing. Untick a row to skip it.</span>
 @if($batch->status!=='committed')<button class="btn primary right">Import selected rows</button>@endif</div>
-<div class="card" style="padding:0;overflow-x:auto"><table>
+<div class="card flush"><table>
 <tr><th>Use</th><th>#</th><th>Product</th><th>The360Hub link</th>@foreach($competitors as $c)@if(array_key_exists($c->id, $batch->rows[0]['links'] ?? []))<th>{{ $c->name }}</th>@endif @endforeach<th>Notes</th></tr>
 @foreach($batch->rows as $i=>$row)
 <tr><td><input type="checkbox" name="rows[{{ $i }}][include]" value="1" @checked(empty($row['errors']))></td><td class="small">{{ $row['row'] }}</td>

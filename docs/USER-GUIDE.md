@@ -8,6 +8,10 @@
 4. It works out the **lowest price you can sell at and still make your minimum profit**, then suggests a selling price based on what competitors charge.
 5. You look at the suggestion and press **Approve and publish**. Only then is WooCommerce changed.
 
+## Checking prices on demand
+
+The green **Check prices now** button at the top of every page checks every competitor link right away, one page per competitor at a time, with a pause between requests. A progress window shows how far it is. You can stop it at any time. Without pressing it, the tool also checks automatically in the background.
+
 ## The screens
 
 | Screen | What it is for |

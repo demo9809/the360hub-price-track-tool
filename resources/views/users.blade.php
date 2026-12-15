@@ -2,7 +2,7 @@
 @section('heading','Users')
 @section('content')
 <div class="hint"><b>Administrator</b> can do everything. <b>Pricing manager</b> can add products, enter costs, and publish prices. <b>Viewer</b> can look but not change anything and cannot see supplier costs.</div>
-<div class="card" style="padding:0;overflow-x:auto"><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>Last login</th><th>New password</th><th></th></tr>
+<div class="card flush"><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>Last login</th><th>New password</th><th></th></tr>
 @foreach($users as $u)<tr>
 <td>{{ $u->name }}</td><td>{{ $u->email }}</td>
 <td><select name="role" form="uf{{ $u->id }}">@foreach($roles as $k=>$l)<option value="{{ $k }}" @selected($u->role===$k)>{{ $l }}</option>@endforeach</select></td>

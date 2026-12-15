@@ -1,0 +1,85 @@
+name: Deploy to Hostinger
+
+# Runs when a change reaches the main branch, or when you press "Run workflow" on the Actions tab.
+# It builds the site and uploads it to your Hostinger hosting. It never touches your .env file,
+# your storage folder (logs, uploads) or your database. Setup: docs/AUTO-DEPLOY.md
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: hostinger-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HOST: ${{ secrets.HOSTINGER_HOST }}
+      USER_NAME: ${{ secrets.HOSTINGER_USER }}
+      PASS: ${{ secrets.HOSTINGER_PASSWORD }}
+      REMOTE_DIR: ${{ secrets.HOSTINGER_DIR }}
+      PORT: ${{ secrets.HOSTINGER_PORT }}
+      PROTOCOL: ${{ secrets.HOSTINGER_PROTOCOL }}
+    steps:
+      - name: Check the deploy settings exist
+        run: |
+          missing=""
+          for v in HOST USER_NAME PASS REMOTE_DIR; do
+            if [ -z "${!v}" ]; then missing="$missing $v"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing GitHub secrets (see docs/AUTO-DEPLOY.md): HOSTINGER_HOST, HOSTINGER_USER, HOSTINGER_PASSWORD, HOSTINGER_DIR. Not set:$missing"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, xmlreader, xmlwriter, zip
+
+      - name: Install PHP libraries (production only)
+        run: composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-scripts
+
+      - name: Build the upload folder
+        run: |
+          find vendor -name .git -prune -exec rm -rf {} + 2>/dev/null || true
+          find vendor -mindepth 3 -maxdepth 3 -type d \( -name tests -o -name Tests -o -name docs \) -prune -exec rm -rf {} + 2>/dev/null || true
+          mkdir -p build
+          rsync -a ./ build/ \
+            --exclude '.git' --exclude '.github' --exclude 'tests' --exclude 'docker' --exclude 'scripts' --exclude 'releases' --exclude 'backups' \
+            --exclude 'Dockerfile' --exclude 'docker-compose*' --exclude '.dockerignore' --exclude 'install.sh' --exclude 'update.sh' \
+            --exclude 'backup.sh' --exclude 'restore.sh' --exclude '.env' --exclude '.env.example' --exclude 'storage' \
+            --exclude 'bootstrap/cache/*.php' --exclude 'public/setup.php' --exclude 'build' --exclude 'phpunit.xml'
+          mkdir -p build/storage
+          date -u +"%Y-%m-%d %H:%M UTC ${GITHUB_SHA::7}" > build/VERSION
+          du -sh build
+
+      - name: Upload to Hostinger
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          PROTOCOL="${PROTOCOL:-sftp}"
+          if [ "$PROTOCOL" = "ftp" ]; then PORT="${PORT:-21}"; else PORT="${PORT:-65002}"; fi
+          {
+            echo "set net:max-retries 4"
+            echo "set net:timeout 30"
+            echo "set net:reconnect-interval-base 5"
+            if [ "$PROTOCOL" = "ftp" ]; then
+              echo "set ftp:ssl-force true"
+              echo "set ssl:verify-certificate false"
+            else
+              echo "set sftp:auto-confirm yes"
+            fi
+            echo "open -u \"$USER_NAME\",\"$PASS\" -p $PORT $PROTOCOL://$HOST"
+            # libraries: only new or changed-size files (they rarely change, so this is fast)
+            echo "mirror -R --parallel=4 --ignore-time --verbose=0 build/vendor \"$REMOTE_DIR/vendor\""
+            # application code: everything newer, never deleting anything on the server
+            echo "mirror -R --parallel=4 --verbose=0 -x '^vendor/' build/ \"$REMOTE_DIR\""
+            echo "bye"
+          } > deploy.lftp
+          lftp -f deploy.lftp
+          rm -f deploy.lftp
+          echo "Uploaded. Database changes apply automatically within 5 minutes through the cron job."

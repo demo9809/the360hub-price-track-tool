@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AlertController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CheckNowController;
 use App\Http\Controllers\CompetitorController;
 use App\Http\Controllers\CostController;
 use App\Http\Controllers\DashboardController;
@@ -37,6 +38,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/products-add', [ProductController::class, 'add'])->name('products.add');
         Route::post('/products/track', [ProductController::class, 'track'])->name('products.track');
         Route::post('/products/manual', [ProductController::class, 'manual'])->name('products.manual');
+        Route::post('/monitoring/check-batch', [CheckNowController::class, 'batch'])->name('check.batch');
         Route::post('/products/sync', [ProductController::class, 'sync'])->name('products.sync');
         Route::post('/products/{product}/untrack', [ProductController::class, 'untrack'])->name('products.untrack');
         Route::post('/products/{product}/strategy', [ProductController::class, 'strategy'])->name('products.strategy');

@@ -33,6 +33,7 @@ The installer prints the web address, your login and a one-time password. Then f
 | Document | For |
 |---|---|
 | [docs/INSTALL.md](docs/INSTALL.md) | Installing on your own server, updating, backing up, troubleshooting |
+| [docs/AUTO-DEPLOY.md](docs/AUTO-DEPLOY.md) | Automatic upload to Hostinger whenever a change is approved |
 | [docs/INSTALL-HOSTINGER.md](docs/INSTALL-HOSTINGER.md) | Installing on Hostinger shared hosting through the browser |
 | [docs/USER-GUIDE.md](docs/USER-GUIDE.md) | Using the tool day to day, statuses, safety checks |
 | [docs/decisions.md](docs/decisions.md) | What changed from the Phase 1 plan and what is not yet verified |

@@ -27,6 +27,7 @@ Then log in at `https://YOUR-SITE/login` and follow "After installing" in [INSTA
 ## Good to know
 
 - Only the `public` folder is shown to visitors. The `.htaccess` file in `public_html` blocks everything else (code, settings, logs). If you ever see a page that lists files such as `artisan` or `.env`, the `.htaccess` file is missing. Upload it again.
+- The green **Check prices now** button works without the cron job, and is the quickest way to fill in prices after importing.
 - Competitor checks run when the cron job fires (every minute, a short batch each time). On shared hosting this is slower than on your own server, which is fine for a few hundred links.
 - A temporary hostingersite.com address is fine for trying it. Use your real domain later: connect it in hPanel, then change the address in the `.env` file (`APP_URL`) or run the setup again on a fresh install.
 - Backups: in hPanel use **Backups** and **phpMyAdmin, Export** to save the database. Also download the `.env` file. It holds the key that protects your saved WooCommerce keys.
