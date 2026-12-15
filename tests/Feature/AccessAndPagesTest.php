@@ -43,6 +43,26 @@ class AccessAndPagesTest extends TestCase
         $this->get('/login')->assertOk()->assertSee('Log in');
     }
 
+    public function test_search_finds_tracked_products_and_needs_a_login(): void
+    {
+        $p = $this->sample();
+        $this->getJson('/search?q=a')->assertUnauthorized();
+        $admin = $this->user('admin');
+        $needle = mb_substr($p->name, 0, 4);
+        $this->actingAs($admin)->getJson('/search?q='.urlencode($needle))->assertOk()->assertJsonPath('products.0.id', $p->id);
+        $this->actingAs($admin)->getJson('/search?q=')->assertOk()->assertJsonPath('products', []);
+        $this->actingAs($admin)->getJson('/search?q=zzzzqqqq')->assertOk()->assertJsonPath('products', []);
+    }
+
+    public function test_the_desk_lists_the_queue_and_opens_a_chosen_product(): void
+    {
+        $p = $this->sample();
+        $admin = $this->user('admin');
+        $this->actingAs($admin)->get('/?show=all')->assertOk()->assertSee($p->name);
+        $this->actingAs($admin)->get("/?show=all&p={$p->id}")->assertOk()->assertSee('Approve and publish', false)->assertSee('Minimum safe price');
+        $this->actingAs($admin)->get('/?p=999999')->assertRedirect('/');
+    }
+
     public function test_login_works_for_active_users_and_fails_for_inactive_or_wrong_password(): void
     {
         $u = User::factory()->create(['email' => 'a@b.test', 'password' => 'correct-horse-123', 'role' => 'manager', 'is_active' => true]);
@@ -61,7 +81,7 @@ class AccessAndPagesTest extends TestCase
         $p = $this->sample();
         $admin = $this->user('admin');
         ActivityLog::record('test', $p);
-        $urls = ['/', '/products', "/products/{$p->id}", '/products-add', '/recommendations', '/price-updates', '/competitors', '/alerts',
+        $urls = ['/', '/products', "/products/{$p->id}", '/products-add', "/?p={$p->id}", '/?show=all', '/search?q=a', '/price-updates', '/competitors', '/alerts',
             '/settings', '/users', '/activity', '/import', '/export/comparison.csv', '/export/comparison.xlsx'];
         $this->resetHttp();
         Http::fake(['shop.test/*' => Http::response([], 200)]);
@@ -75,7 +95,8 @@ class AccessAndPagesTest extends TestCase
         $p = $this->sample();
         $viewer = $this->user('viewer');
         $this->actingAs($viewer)->get("/products/{$p->id}")->assertOk()->assertDontSee('3,517.77')->assertDontSee('3517.77');
-        $this->actingAs($viewer)->get('/recommendations')->assertOk()->assertDontSee('3,517.77');
+        $this->actingAs($viewer)->get("/?p={$p->id}")->assertOk()->assertDontSee('3,517.77')->assertDontSee('3517.77');
+        $this->actingAs($viewer)->get('/recommendations')->assertRedirect('/');
         $this->actingAs($viewer)->get('/settings')->assertOk();
         foreach (['/products-add', '/import'] as $u) {
             $this->actingAs($viewer)->get($u)->assertForbidden();

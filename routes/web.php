@@ -11,6 +11,7 @@ use App\Http\Controllers\ImportController;
 use App\Http\Controllers\LinkController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\RecommendationController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
     Route::get('/products/{product}', [ProductController::class, 'show'])->name('products.show')->whereNumber('product');
+    Route::get('/search', SearchController::class)->name('search');
     Route::get('/recommendations', [RecommendationController::class, 'index'])->name('recommendations');
     Route::get('/price-updates', [RecommendationController::class, 'log'])->name('price-updates');
     Route::get('/competitors', [CompetitorController::class, 'index'])->name('competitors');

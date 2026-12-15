@@ -43,7 +43,7 @@ The installer prints the web address, your login and a one-time password. Then f
 
 ## How it is built
 
-Laravel 13 (PHP 8.3 or newer), MySQL 8, server-rendered pages. A single container runs the website, a background worker and a scheduler; MySQL runs in a second container. No Redis, no Node.
+Laravel 13 (PHP 8.3 or newer), MySQL 8, server-rendered pages styled with Tailwind CSS and Alpine.js (compiled files are committed, so servers need no Node). A single container runs the website, a background worker and a scheduler; MySQL runs in a second container. No Redis, no Node.
 
 ```
 app/Services/Pricing      pricing engine (minimum price, strategies, statuses) and explained recommendations

@@ -1,4 +1,4 @@
 @php
-$map=['Price Competitive'=>'ok','Price Too High'=>'warn','Price Too Low'=>'info','Profit at Risk'=>'bad','Supplier Cost Outdated'=>'warn','Insufficient Market Data'=>'','Product Match Requires Review'=>'warn','Market Below Minimum'=>'info','Settings Need Attention'=>'bad'];
+$map=['Price Competitive'=>'chip-ok','Price Too High'=>'chip-warn','Price Too Low'=>'chip-info','Profit at Risk'=>'chip-bad','Supplier Cost Outdated'=>'chip-warn','Insufficient Market Data'=>'','Product Match Requires Review'=>'chip-warn','Market Below Minimum'=>'chip-info','Settings Need Attention'=>'chip-bad'];
 @endphp
-<span class="pill {{ $map[$s] ?? '' }}">{{ $s }}</span>
+<span class="chip {{ $map[$s] ?? '' }}">{{ $s }}</span>

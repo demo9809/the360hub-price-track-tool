@@ -1,12 +1,22 @@
 <!doctype html><html lang="en"><head>
 @include('partials-head')
 <title>Log in | {{ config('app.name') }}</title></head>
-<body><div class="login-wrap"><div class="login"><div class="card">
-<div class="brand" style="margin:0 0 22px"><i>360</i><div><b style="color:var(--ink)">The360Hub</b><small style="color:var(--mute)">Price Intelligence</small></div></div>
-<form method="post" action="{{ route('login') }}" class="form" style="grid-template-columns:1fr">
-@csrf
-<div><label>Email</label><input type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username">@error('email')<div class="err">{{ $message }}</div>@enderror</div>
-<div><label>Password</label><input type="password" name="password" required autocomplete="current-password"></div>
-<div class="row"><input type="checkbox" name="remember" id="rm"><label for="rm" style="margin:0">Keep me logged in</label></div>
-<button class="btn primary" style="justify-content:center">Log in</button>
-</form></div></div></div></body></html>
+<body class="min-h-dvh">
+<div class="mx-auto grid min-h-dvh max-w-5xl items-center gap-10 px-5 py-10 md:grid-cols-[1fr_22rem]">
+  <div class="hidden md:block">
+    <p class="num text-5xl font-medium tracking-tight">360</p>
+    <h1 class="mt-3 text-2xl">Price Desk</h1>
+    <p class="mt-3 max-w-sm text-muted">See where every competitor sits against your price, and send a new price to the store only when you approve it.</p>
+  </div>
+  <main class="panel p-6">
+    <p class="mb-5 flex items-baseline gap-2 md:hidden"><span class="num text-lg font-medium">360</span><span class="text-sm font-semibold">Price Desk</span></p>
+    <h2 class="text-lg">Log in</h2>
+    <form method="post" action="{{ route('login') }}" class="mt-4 grid gap-4">@csrf
+      <div><label class="lbl" for="em">Email</label><input id="em" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" class="inp">@error('email')<p class="err">{{ $message }}</p>@enderror</div>
+      <div><label class="lbl" for="pw">Password</label><input id="pw" type="password" name="password" required autocomplete="current-password" class="inp"></div>
+      <label class="flex min-h-11 items-center gap-2 text-sm md:min-h-0"><input type="checkbox" name="remember">Keep me logged in</label>
+      <button class="btn btn-solid w-full">Log in</button>
+    </form>
+  </main>
+</div>
+</body></html>

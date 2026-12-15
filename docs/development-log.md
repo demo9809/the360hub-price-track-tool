@@ -1,5 +1,15 @@
 # Development Log
 
+## 2026-12-15 (redesign): new interface, version 1.2.0
+
+The owner found the first modern look to be only a recolor. The layout and flow were rebuilt.
+
+- Tailwind CSS 4 (compiled to `public/css/app.css`, committed) and Alpine.js (`public/js/alpine.min.js`). Fonts are IBM Plex, served from `public/fonts`. Servers still need no Node.
+- Top bar with tabs instead of a sidebar. Phone gets a bottom tab bar.
+- The Desk replaces Overview and Recommendations: a queue of products on the left, the product workspace on the right. `/recommendations` redirects to the Desk.
+- Price ladder, live profit check beside the price field (same formula as the server), Ctrl K search (`GET /search`).
+- To change styles: `npm install` then `npm run build` (developers only).
+
 ## 2026-12-15 (final): built and packaged version 1.0
 
 - Owner instruction: drop Sharaf DG, track only selected WooCommerce products, take the recommended option everywhere, deliver something installable on their own server.

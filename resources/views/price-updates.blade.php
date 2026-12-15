@@ -1,11 +1,12 @@
 @extends('layouts.app')
 @section('heading','Price updates sent to WooCommerce')
+@section('sub','Every attempt is recorded here and cannot be edited, including the ones that were blocked.')
 @section('content')
-<div class="card flush"><table><tr><th>When</th><th>Product</th><th class="n">Old</th><th class="n">New</th><th>By</th><th>Result</th><th>Details</th></tr>
-@forelse($logs as $l)<tr><td class="small">{{ dt($l->created_at) }}</td><td><a href="{{ route('products.show',$l->product_id) }}">{{ $l->product->name }}</a></td><td class="n">{{ aed($l->old_price) }}</td><td class="n">{{ aed($l->new_price) }}</td><td>{{ $l->user->name ?? '-' }}</td>
-<td><span class="pill {{ $l->status==='success'?'ok':($l->status==='blocked'?'warn':'bad') }}">{{ $l->status }}</span></td>
-<td class="small"><details><summary>checks</summary>@foreach($l->safety_checks ?? [] as $c)<div>{{ $c['passed']?'&#10003;':'&#10007;' }} {{ $c['label'] }}@if(!$c['passed']) <span class="mute">{{ $c['message'] }}</span>@endif</div>@endforeach
-@if($l->reason)<div>Reason: {{ $l->reason }}</div>@endif @if($l->status!=='success')<div>{{ $l->response_body }}</div>@endif</details></td></tr>
-@empty<tr><td colspan="7" class="mute">No prices have been sent yet.</td></tr>@endforelse</table></div>
-{{ $logs->links() }}
+<div class="panel overflow-x-auto"><table class="table-x"><thead><tr><th>When</th><th>Product</th><th class="r">Old</th><th class="r">New</th><th>By</th><th>Result</th><th>Safety checks</th></tr></thead><tbody>
+@forelse($logs as $l)<tr><td class="num text-xs whitespace-nowrap">{{ dt($l->created_at) }}</td><td><a href="{{ route('products.show',$l->product_id) }}">{{ $l->product->name }}</a></td><td class="r num">{{ aed($l->old_price) }}</td><td class="r num">{{ aed($l->new_price) }}</td><td>{{ $l->user->name ?? '-' }}</td>
+<td><span class="chip {{ $l->status==='success'?'chip-ok':($l->status==='blocked'?'chip-warn':'chip-bad') }}">{{ $l->status }}</span></td>
+<td class="text-xs"><details><summary class="text-muted underline decoration-line">View checks</summary><ul class="mt-1 space-y-0.5">@foreach($l->safety_checks ?? [] as $c)<li><span class="{{ $c['passed']?'text-ok':'text-bad' }}">{{ $c['passed']?'Pass':'Fail' }}</span> {{ $c['label'] }}@if(!$c['passed']) <span class="text-muted">{{ $c['message'] }}</span>@endif</li>@endforeach</ul>
+@if($l->reason)<p class="mt-1">Reason: {{ $l->reason }}</p>@endif @if($l->status!=='success')<p class="mt-1 text-muted">{{ $l->response_body }}</p>@endif</details></td></tr>
+@empty<tr><td colspan="7" class="py-10 text-center text-muted">No prices have been sent yet.</td></tr>@endforelse</tbody></table></div>
+<div class="mt-4">{{ $logs->links() }}</div>
 @endsection

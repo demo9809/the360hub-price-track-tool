@@ -10,22 +10,19 @@
 
 ## Checking prices on demand
 
-The green **Check prices now** button at the top of every page checks every competitor link right away, one page per competitor at a time, with a pause between requests. A progress window shows how far it is. You can stop it at any time. Without pressing it, the tool also checks automatically in the background.
+The black **Check prices now** button at the top of every page checks every competitor link right away, one page per competitor at a time, with a pause between requests. A progress window shows how far it is. You can stop it at any time. Without pressing it, the tool also checks automatically in the background.
 
 ## The screens
 
 | Screen | What it is for |
 |---|---|
-| **Overview** | Your to-do list: products that need a decision, alerts, supplier costs that are too old, links that are failing |
-| **Products** | Your tracked products side by side with each competitor price, the suggested price and a status |
-| **Product page** | Everything for one product: prices, suggested price with the reason in plain words, competitor links, supplier cost, price history, the Approve and publish button |
-| **Recommendations** | Only the products where a change is suggested, most urgent first |
-| **Price updates** | A permanent record of every price change sent (or blocked) and who approved it |
-| **Alerts** | Competitor price moves, products that would lose money, old supplier costs, a competitor that blocked us |
+| **Desk** (home) | A list of the products that need a decision on the left, and the full story for the selected product on the right. Tabs above the list switch between "Needs action", "Attention" and "All". A getting-started checklist shows until the store, products, links and costs are set up. |
+| **Product workspace** (right side of the Desk, or its own page from Products) | A price ladder showing every competitor against your price, the minimum safe price and the suggestion. The price box shows the profit and margin live as you change the price. Below it: competitor links, supplier cost, strategy, price history |
+| **Products** | Your tracked products side by side with each competitor price and how far it is from yours |
 | **Competitors** | Each competitor's health, how often it is checked, pause or resume |
-| **Import links** | Upload your Excel file of competitor links |
-| **Settings** | WooCommerce connection, pricing rules, checking rules, publishing safety, alerts (administrators only can change) |
-| **Users, Activity log** | Who can log in, and a record of what people did (administrators) |
+| **Alerts** | Competitor price moves, products that would lose money, old supplier costs, a competitor that blocked us |
+| **Search** (Ctrl K, or the magnifier on a phone) | Jump to any product or page by typing a few letters |
+| **Menu** (your initial at the top right, or More on a phone) | Price updates sent, Import links from Excel, Add products, Settings, Users, Activity log, Excel and CSV downloads, Log out |
 
 ## What the statuses mean
 

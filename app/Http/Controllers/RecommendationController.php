@@ -12,17 +12,10 @@ use Illuminate\Http\Request;
 
 class RecommendationController extends Controller
 {
+    /** The old table lives on the Desk now; keep old bookmarks working. */
     public function index(Request $r)
     {
-        $recs = Recommendation::whereNull('superseded_at')->whereHas('product', fn ($q) => $q->where('is_tracked', true))->with('product.currentCost')->get();
-        $filter = $r->query('show', 'actionable');
-        if ($filter === 'actionable') {
-            $recs = $recs->filter(fn ($x) => ! empty($x->inputs['actionable']));
-        } elseif ($filter === 'attention') {
-            $recs = $recs->filter(fn ($x) => in_array($x->status, ['Supplier Cost Outdated', 'Insufficient Market Data', 'Product Match Requires Review', 'Settings Need Attention', 'Profit at Risk']));
-        }
-
-        return view('recommendations', ['recs' => $recs->sortBy(fn ($x) => [$x->status === 'Profit at Risk' ? 0 : 1, $x->product->name])->values(), 'show' => $filter]);
+        return redirect()->route('dashboard', array_filter(['show' => $r->query('show')]));
     }
 
     public function recalculate(Product $product, RecommendationService $recs)

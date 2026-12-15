@@ -40,17 +40,9 @@ class ProductController extends Controller
         ]);
     }
 
-    public function show(Product $product, RecommendationService $recs)
+    public function show(Product $product, \App\Services\WorkspaceData $data)
     {
-        $product->load(['links.competitor', 'costs' => fn ($q) => $q->orderByDesc('quoted_at')->orderByDesc('id'), 'currentCost']);
-        $rec = $product->recommendation ?? $recs->recalculate($product);
-
-        return view('products.show', [
-            'product' => $product, 'rec' => $rec, 'competitors' => Competitor::where('is_enabled', true)->orderBy('name')->get(),
-            'history' => PriceHistory::whereIn('competitor_link_id', $product->links->pluck('id'))->where('is_suspect', false)->orderByDesc('checked_at')->limit(40)->get(),
-            'strategies' => PricingEngine::STRATEGIES,
-            'logs' => \App\Models\PriceSyncLog::where('product_id', $product->id)->with('user')->latest('id')->limit(10)->get(),
-        ]);
+        return view('products.show', $data->for($product));
     }
 
     public function add(Request $r, WooClient $woo)
