@@ -1,5 +1,7 @@
 # Pricing Engine
 
+> **Phase 1 design record.** The application has since been built. Where this page disagrees with [decisions.md](decisions.md), that page is correct.
+
 Status: Phase 1 proposal, awaiting approval. All default numbers here are placeholders to be replaced by the owner's answers.
 
 ## 1. Purpose and principles

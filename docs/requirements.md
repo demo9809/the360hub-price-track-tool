@@ -1,5 +1,7 @@
 # Requirements
 
+> **Phase 1 design record.** The application has since been built. Where this page disagrees with [decisions.md](decisions.md), that page is correct.
+
 Status: Phase 1 draft, for review.
 
 This document turns the master brief into a numbered requirement list, records what was found during discovery, and lists the questions that only the business owner can answer.

@@ -1,5 +1,7 @@
 # Database Design
 
+> **Phase 1 design record.** The application has since been built. Where this page disagrees with [decisions.md](decisions.md), that page is correct.
+
 Status: Phase 1 proposal, awaiting approval. This is a design document. No migration has been written.
 
 ## 1. Conventions

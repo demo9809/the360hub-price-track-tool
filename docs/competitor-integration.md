@@ -1,5 +1,7 @@
 # Competitor Integration and Extraction Feasibility
 
+> **Phase 1 design record.** The application has since been built. Where this page disagrees with [decisions.md](decisions.md), that page is correct.
+
 Status: Phase 1 draft, for review.
 Assessment date: 2026-12-15.
 

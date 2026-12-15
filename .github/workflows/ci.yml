@@ -1,0 +1,45 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, dom, xmlreader, xmlwriter, zip, pdo_sqlite
+      - run: composer install --no-interaction --prefer-dist
+      - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/phpunit
+
+  install-package:
+    # Builds the Docker package exactly as a customer server would, starts it with a real MySQL
+    # database, creates the administrator and checks that the login page answers.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install with the install script
+        run: ./install.sh --url http://localhost:8080 --email ci@example.com --name CI > install.log
+      - name: Check the website
+        run: |
+          cat install.log | tail -12
+          curl -fsS http://localhost:8080/login | grep -q "Log in"
+          curl -fsS http://localhost:8080/up >/dev/null
+      - name: Check the background jobs are running
+        run: |
+          docker compose exec -T app ps | grep -c "queue:work"
+          docker compose exec -T app ps | grep -c "schedule:work"
+          docker compose exec -T app php artisan schedule:list
+      - name: Check backup and update
+        run: |
+          ./backup.sh
+          ls backups
+          ./update.sh
+      - name: Show logs if something failed
+        if: failure()
+        run: docker compose logs --tail 120

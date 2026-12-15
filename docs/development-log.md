@@ -1,5 +1,14 @@
 # Development Log
 
+## 2026-12-15 (final): built and packaged version 1.0
+
+- Owner instruction: drop Sharaf DG, track only selected WooCommerce products, take the recommended option everywhere, deliver something installable on their own server.
+- Built the application (Laravel, MySQL, server-rendered pages): pricing engine, competitor monitoring for Ecity, Virgin Megastore and Jumbo, manual price entry, WooCommerce connection with selective tracking, safe manual publishing with an immutable log, Excel and CSV import, alerts, roles, exports.
+- Decisions that differ from the Phase 1 plan are in `docs/decisions.md`.
+- 81 automated tests pass (pricing worked examples, extractors, matching, monitoring and blocks, publishing safety, import of the real Excel file, roles and every page opening).
+- Packaged for installation: Dockerfile, docker-compose, install, update, backup and restore scripts, a release builder, install and user guides, and automatic checks on GitHub that build and start the package.
+- Not verified here: the Docker build (no Docker engine on this machine; covered by the GitHub checks), live competitor pages from the owner's server, and a real WooCommerce store.
+
 Newest entries first. Updated at the end of every working session.
 
 ## 2026-12-15 (later): Excel file received, Sharaf DG route

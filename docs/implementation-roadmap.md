@@ -1,5 +1,7 @@
 # Implementation Roadmap
 
+> **Phase 1 design record.** The application has since been built. Where this page disagrees with [decisions.md](decisions.md), that page is correct.
+
 Status: Phase 1 proposal, awaiting approval.
 
 The phases follow the brief. Each has deliverables, an exit test (what must be true before it counts as complete), and the main risk. Effort figures are rough, for one experienced Laravel developer working with Claude, and will move once the open questions are answered. They are for planning, not commitments.

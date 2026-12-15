@@ -1,56 +1,65 @@
 # The360Hub Price Intelligence
 
-A competitor price intelligence and profit protection platform for [The360Hub](https://the360hub.com/), a UAE online electronics retailer on WooCommerce.
+A competitor price intelligence and profit protection tool for [The360Hub](https://the360hub.com/), a UAE online electronics retailer on WooCommerce.
 
-It tracks competitor prices, compares them with The360Hub's own supplier costs, and recommends a selling price that stays competitive without losing money. A person approves every price before it goes to WooCommerce.
+You pick the products to watch. It checks competitor prices for those products, compares them with your supplier cost, and suggests a selling price that stays competitive without losing money. A person approves every price before it goes to WooCommerce.
 
 ## Status
 
-**Phase 1 of 9: business analysis and architecture. No application code exists yet.**
+Complete and ready to install. Version 1.0.
 
-The plan is waiting for owner approval. Implementation starts only after that.
+- Connects to WooCommerce and tracks **only the products you select**.
+- Monitors Ecity, Virgin Megastore and Jumbo (more can be added). Sharaf DG is not monitored.
+- Works out a minimum safe price from your cost, fees, VAT and required profit, then suggests a price with the reason in plain words.
+- Publishes to WooCommerce only when a person presses Approve and publish, after safety checks. Everything is logged.
+- Installable on your own server with one command.
 
-## Read this first
+## Install
 
-| Document | What it covers |
+See [docs/INSTALL.md](docs/INSTALL.md). In short, on a Linux server:
+
+```
+curl -fsSL https://get.docker.com | sudo sh     # once, if Docker is not installed
+unzip the360hub-price-intelligence-*.zip && cd the360hub-price-intelligence-*
+sudo ./install.sh
+```
+
+It prints the web address, your login and a one-time password. Then follow "After installing" in the install guide: connect WooCommerce, pick products, add competitor links and costs.
+
+## Documents
+
+| Document | For |
 |---|---|
-| [docs/requirements.md](docs/requirements.md) | Business understanding, discovery findings, numbered requirements, and the questions that need the owner |
-| [docs/architecture.md](docs/architecture.md) | Recommended architecture, decisions, modules, pipelines, security, risks |
-| [docs/database.md](docs/database.md) | Database design |
-| [docs/excel-import-analysis.md](docs/excel-import-analysis.md) | What the supplied Excel file contains, missing links, and likely mismatches |
-| [docs/competitor-integration.md](docs/competitor-integration.md) | How each competitor site can (or cannot) be monitored, extraction design, product matching |
-| [docs/pricing-engine.md](docs/pricing-engine.md) | Pricing formulas, strategies, guardrails, statuses, publishing safety checks |
-| [docs/implementation-roadmap.md](docs/implementation-roadmap.md) | Phased plan with exit tests |
+| [docs/INSTALL.md](docs/INSTALL.md) | Installing, updating, backing up, troubleshooting |
+| [docs/USER-GUIDE.md](docs/USER-GUIDE.md) | Using the tool day to day, statuses, safety checks |
+| [docs/decisions.md](docs/decisions.md) | What changed from the Phase 1 plan and what is not yet verified |
+| [docs/requirements.md](docs/requirements.md), [architecture.md](docs/architecture.md), [database.md](docs/database.md), [competitor-integration.md](docs/competitor-integration.md), [pricing-engine.md](docs/pricing-engine.md), [implementation-roadmap.md](docs/implementation-roadmap.md) | The Phase 1 design record. Where it disagrees with `decisions.md`, `decisions.md` is correct |
+| [docs/excel-import-analysis.md](docs/excel-import-analysis.md) | What the supplied Excel file contains and which links look mismatched |
 | [docs/development-log.md](docs/development-log.md) | Running log of work and decisions |
 
-## Summary of the plan
+## How it is built
 
-- **Shape:** one Laravel application (modular monolith), React and TypeScript through Inertia, MySQL 8, Redis for queues. No microservices.
-- **Competitors:** one adapter per site. Ecity (Shopify) and Virgin Megastore and Jumbo (structured data on product pages) look feasible. Sharaf DG sits behind a Cloudflare bot challenge, so it will not be scraped. Permission is not available, so it is fed by staff-assisted capture, with an optional paid aggregator source to trial.
-- **No evasion:** the monitor identifies itself, follows robots.txt, rate-limits itself and stops when blocked.
-- **Safe pricing:** minimum profitable price first, then market data. Verified matches only. Every recommendation is explained.
-- **Safe publishing:** manual approval by default. Automation is off until explicitly enabled. An emergency switch stops everything.
-
-## Findings that matter now
-
-1. The repository was empty. Nothing existed to preserve.
-2. The Excel file has 21 products and 61 competitor links out of 84 possible (Sharaf DG 18, Virgin 15, Ecity 14, Jumbo 14). Some links look mismatched, for example an A66 link on an A56 product. See [docs/excel-import-analysis.md](docs/excel-import-analysis.md).
-3. Sharaf DG blocks automated access and permission is not available. The plan uses staff-assisted price capture for it, with an optional paid aggregator source to trial later.
-4. Site checks were made through a desktop browser, not from the planned server. A spike from the real VPS is the first task of Phase 4.
-5. Several questions need the business owner (VAT, fees, margins, supplier cost source, freshness limits). They are listed in `docs/requirements.md` section 7.
-
-## Planned repository layout
+Laravel 13 (PHP 8.3 or newer), MySQL 8, server-rendered pages. A single container runs the website, a background worker and a scheduler; MySQL runs in a second container. No Redis, no Node.
 
 ```
-app/Modules/{Catalog,Competitors,Monitoring,Suppliers,Pricing,Publishing,
-             Alerts,Reporting,ImportExport,Admin}
-app/Integrations/WooCommerce
-database/migrations
-resources/js            # React, TypeScript, shadcn/ui
-tests/{Unit,Feature,Fixtures/competitors}
-docs/
+app/Services/Pricing      pricing engine (minimum price, strategies, statuses) and explained recommendations
+app/Services/Monitoring   fetching, extractors (Shopify JSON, structured data), matching, change detection
+app/Services/Woo          WooCommerce client and product tracking
+app/Services/Publishing   safety checks and the single place that writes prices
+app/Services/Import       Excel and CSV import
+app/Http, resources/views controllers and pages
+database/migrations       tables
+docker/, install.sh ...   installable package
+tests/                    automated tests (81)
 ```
 
-## Next step
+Run the tests: `composer install && vendor/bin/phpunit`.
+Build the release file to upload to a server: `scripts/make-release.sh 1.0.0` (writes `releases/*.zip`).
 
-Review the documents, answer the open questions, and approve (or change) the architecture decisions D1 to D13 in `docs/architecture.md`. Phase 2 starts after that.
+## Safety rules that are built in
+
+- The monitor identifies itself honestly, follows robots.txt, visits only the product pages you gave it, and slows down by itself. When blocked or challenged, it stops and reports. It never tries to get around a bot check.
+- A failed check never changes a price and never stores a zero.
+- Competitor price history and the price update log cannot be edited or deleted.
+- WooCommerce keys are stored encrypted and never shown again.
+- Competitor links that might be a different model are not used until a person confirms them.
