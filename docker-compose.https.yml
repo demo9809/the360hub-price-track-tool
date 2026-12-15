@@ -1,0 +1,22 @@
+# Optional: automatic https for your own web address.
+# Use together with the main file:  docker compose -f docker-compose.yml -f docker-compose.https.yml up -d
+# Needs DOMAIN=prices.example.com in .env, BIND_ADDRESS=127.0.0.1, and ports 80 and 443 open.
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+volumes:
+  caddy_data:
+  caddy_config:
