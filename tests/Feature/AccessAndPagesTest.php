@@ -63,6 +63,17 @@ class AccessAndPagesTest extends TestCase
         $this->actingAs($admin)->get('/?p=999999')->assertRedirect('/');
     }
 
+    public function test_the_desk_opens_and_lists_recent_market_moves(): void
+    {
+        $p = $this->sample();
+        $link = $p->links()->first();
+        \App\Models\PriceHistory::create([
+            'competitor_link_id' => $link->id, 'checked_at' => now(), 'source' => 'auto', 'regular_price' => '4250', 'effective_price' => '4250',
+            'currency' => 'AED', 'availability' => 'in_stock', 'change_type' => 'decrease', 'previous_effective_price' => '4300', 'is_suspect' => false,
+        ]);
+        $this->actingAs($this->user('admin'))->get('/')->assertOk()->assertSee('Recent market moves')->assertSee($p->name);
+    }
+
     public function test_login_works_for_active_users_and_fails_for_inactive_or_wrong_password(): void
     {
         $u = User::factory()->create(['email' => 'a@b.test', 'password' => 'correct-horse-123', 'role' => 'manager', 'is_active' => true]);
